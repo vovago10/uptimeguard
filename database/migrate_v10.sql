@@ -1,0 +1,10 @@
+BEGIN;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar        BYTEA;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_at     TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+
+UPDATE users SET role = 'devops' WHERE role <> 'devops';
+ALTER TABLE users ALTER COLUMN role SET DEFAULT 'devops';
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('devops'));
+COMMIT;

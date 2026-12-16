@@ -1,0 +1,60 @@
+[
+  {
+    "test": "Відмова сервера → інцидент і сповіщення",
+    "expected": "статус Down, CRITICAL-сповіщення, інцидент відкрито і закрито після відновлення, сповіщення «знову доступний»",
+    "got": "Down через 10 с, Up через 10 с після запуску; інцидент: 2026-12-14 08:26 – 2026-12-14 08:27 (1 хв)",
+    "ok": true,
+    "details": [
+      "WARNING: SRV-85183B (Ubuntu-WSL Nginx) знову доступний [Telegram: not_configured]",
+      "CRITICAL: SRV-85183B (Ubuntu-WSL Nginx) недоступний (Down): Домен не знайдено (перевірте адресу) [Telegram: not_configured]"
+    ],
+    "time": "2026-12-14 08:27:47"
+  },
+  {
+    "test": "Сплеск latency → аномалія",
+    "expected": "сповіщення «Аномалія: … latency» (z-оцінка ≥ 3) і WARNING про перевищення порогу 500 мс",
+    "got": "аномалію виявлено через 20 с; порогових WARNING: 0",
+    "ok": false,
+    "details": [
+      "WARNING: Аномалія: SRV-85183B: latency 227 мс — незвично для сервера (зазвичай ≈ 28 мс, z = 16,3)",
+      "WARNING: SRV-85183B (Ubuntu-WSL Nginx) знову доступний",
+      "CRITICAL: SRV-85183B (Ubuntu-WSL Nginx) недоступний (Down): Домен не знайдено (перевірте адресу)"
+    ],
+    "time": "2026-12-14 08:29:37"
+  },
+  {
+    "test": "5xx понад поріг → сповіщення",
+    "expected": "WARNING «error rate … перевищує поріг 5 %» від агента (access-лог)",
+    "got": "сповіщення отримано (ще 40 с після сплеску): SRV-85183B: error rate 6,25 % перевищує поріг 5,0 %",
+    "ok": true,
+    "details": [
+      "CRITICAL: SRV-85183B (Ubuntu-WSL Nginx) недоступний (Down): Домен не знайдено (перевірте адресу)",
+      "WARNING: SRV-85183B: error rate 6,25 % перевищує поріг 5,0 %",
+      "WARNING: SRV-85183B (Ubuntu-WSL Nginx) знову доступний",
+      "CRITICAL: SRV-85183B (Ubuntu-WSL Nginx) недоступний (Down): Домен не знайдено (перевірте адресу)"
+    ],
+    "time": "2026-12-14 08:31:47"
+  },
+  {
+    "test": "CPU понад поріг → WARNING",
+    "expected": "WARNING (або CRITICAL від 95 %) «CPU … вище порогу 80 % (2 вимір. поспіль)» за heartbeat агента",
+    "got": "WARNING: SRV-85183B: CPU 100 % вище порогу 80 % (2 вимір. поспіль)",
+    "ok": true,
+    "details": [
+      "WARNING: SRV-85183B: error rate 9,09 % перевищує поріг 5,0 %",
+      "WARNING: Аномалія: SRV-85183B: CPU 99,9 % — незвично для сервера (зазвичай ≈ 2,9 %, z = 33,2)",
+      "WARNING: SRV-85183B: CPU 100 % вище порогу 80 % (2 вимір. поспіль)",
+      "WARNING: SRV-85183B: error rate 6,06 % перевищує поріг 5,0 %",
+      "WARNING: SRV-85183B: error rate 6,90 % перевищує поріг 5,0 %"
+    ],
+    "time": "2026-12-14 08:36:07"
+  },
+  {
+    "test": "Агент вимкнено → «офлайн»",
+    "expected": "agentStatus = offline приблизно через 3 хв без даних, online одразу після запуску",
+    "got": "offline через 180 с, online через 5 с після запуску",
+    "ok": true,
+    "details": [],
+    "time": "2026-12-14 08:40:43"
+  }
+]

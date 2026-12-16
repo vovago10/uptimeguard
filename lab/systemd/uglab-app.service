@@ -1,0 +1,13 @@
+[Unit]
+Description=UptimeGuard lab: бекенд тестового сайту (Python, 127.0.0.1:9000)
+After=network.target
+
+[Service]
+Environment=PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/uglab/app.py
+RuntimeDirectory=uglab
+RuntimeDirectoryPreserve=yes
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

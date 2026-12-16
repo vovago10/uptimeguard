@@ -1,0 +1,8 @@
+# Контекст збирання бекенду — корінь репозиторію; у образ потрапляє лише потрібне
+*
+!backend/requirements.txt
+!backend/app
+!agent
+**/__pycache__
+**/*.pyc
+**/.agent_state_*

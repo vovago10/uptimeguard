@@ -1,0 +1,14 @@
+[Unit]
+Description=UptimeGuard agent: access-лог nginx + CPU/RAM -> UptimeGuard
+After=network-online.target
+
+[Service]
+Environment=PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/uptimeguard-agent.env
+ExecStart=/usr/bin/python3 /opt/uglab/uptimeguard_agent.py --api ${UG_API} --server-id ${UG_SERVER_ID} --key ${UG_KEY} --log /var/log/nginx/uglab_access.log
+WorkingDirectory=/opt/uglab
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

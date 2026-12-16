@@ -1,0 +1,13 @@
+# Бекенд UptimeGuard — Python 3.12 (psycopg потрібен лише для PostgreSQL)
+fastapi>=0.115
+uvicorn[standard]>=0.32
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+pydantic-settings>=2.6
+bcrypt>=4.2
+PyJWT>=2.9
+httpx>=0.27
+scikit-learn>=1.5
+numpy>=1.26
+Pillow>=10.4          # фото профілю: перевірка типу, обрізка й зменшення до 256 px
+reportlab>=4.2        # PDF-звіт надійності для Telegram-бота (/report)

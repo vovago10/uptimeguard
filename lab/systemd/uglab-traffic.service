@@ -1,0 +1,12 @@
+[Unit]
+Description=UptimeGuard lab: генератор трафіку і подій (простої, деградація, CPU)
+After=nginx.service uglab-app.service
+
+[Service]
+Environment=PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/uglab/traffic.py
+Restart=always
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

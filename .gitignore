@@ -1,0 +1,35 @@
+# Node / Vite
+node_modules/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Середовище
+.env
+.env.*
+!.env.example
+
+# IDE / ОС
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# SQLite (локальна БД бекенду)
+*.db
+
+# Стан агента логів (до якого місця дочитано файл)
+.agent_state_*.json
+
+# Резервні копії бази
+*.dump
+.pytest_cache/
+
+# Паролі демо-акаунтів для публічного посилання
+.demo-credentials.txt

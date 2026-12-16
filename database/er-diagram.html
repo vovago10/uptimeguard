@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>UptimeGuard — схема БД (PostgreSQL)</title>
+<style>
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f7f7f8; color: #1d1d1f; }
+  h1 { font-size: 22px; margin: 0; padding: 18px 28px; background: #111; color: #fff; }
+  h1 b { color: #1e88e5; }
+  .wrap { position: relative; width: 1400px; height: 1200px; }
+  .t { position: absolute; width: 300px; background: #fff; border: 2px solid #111; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.08); font-size: 14px; }
+  .t h2 { margin: 0; padding: 8px 12px; font-size: 15px; background: #1e88e5; color: #fff; }
+  .t div { padding: 4px 12px; border-top: 1px solid #eee; display: flex; justify-content: space-between; }
+  .t div span:last-child { color: #6b6b70; font-size: 12px; }
+  .pk { font-weight: 700; }
+  .fk { color: #1e88e5; }
+  svg { position: absolute; inset: 0; }
+  line, path { stroke: #111; stroke-width: 2; fill: none; }
+  .legend { position: absolute; left: 550px; bottom: 40px; font-size: 13px; color: #6b6b70; }
+</style>
+</head>
+<body>
+<h1>Uptime<b>Guard</b> — фізична модель БД <span style="font-weight:400;color:#b7b7bd">(PostgreSQL, server_reliability_db)</span></h1>
+<div class="wrap">
+  <svg width="1400" height="1200">
+    <path d="M330 150 H 540"/>
+    <path d="M850 130 H 1060"/>
+    <path d="M700 470 V 520"/>
+    <path d="M560 250 H 420 V 610 H 330"/>
+    <path d="M420 610 V 920 H 330"/>
+    <path d="M540 610 H 330"/>
+    <path d="M850 250 H 960 V 860 H 1060"/>
+    <path d="M850 610 H 1060"/>
+  </svg>
+
+  <div class="t" style="left:30px;top:40px">
+    <h2>users</h2>
+    <div class="pk"><span>id</span><span>INTEGER PK</span></div>
+    <div><span>email</span><span>VARCHAR(120) UNIQUE</span></div>
+    <div><span>full_name</span><span>VARCHAR(120)</span></div>
+    <div><span>password_hash</span><span>VARCHAR(255)</span></div>
+    <div><span>role</span><span>admin | devops</span></div>
+    <div><span>telegram_chat</span><span>VARCHAR(64)</span></div>
+    <div><span>created_at</span><span>TIMESTAMPTZ</span></div>
+  </div>
+
+  <div class="t" style="left:550px;top:40px">
+    <h2>servers</h2>
+    <div class="pk"><span>id</span><span>VARCHAR(20) PK</span></div>
+    <div><span>name</span><span>VARCHAR(100)</span></div>
+    <div><span>ip</span><span>VARCHAR(255) — хост</span></div>
+    <div><span>url</span><span>VARCHAR(255) health-check</span></div>
+    <div><span>api_key</span><span>VARCHAR(64) UNIQUE</span></div>
+    <div><span>server_type</span><span>Nginx | Apache | IIS | Other</span></div>
+    <div><span>status</span><span>up | warning | down</span></div>
+    <div class="fk"><span>owner_id</span><span>FK → users</span></div>
+    <div><span>environment</span><span>prod | stage | dev</span></div>
+    <div><span>tags</span><span>VARCHAR(255)</span></div>
+    <div><span>agent_last_seen</span><span>TIMESTAMPTZ</span></div>
+    <div><span>ssl_expires_at</span><span>TIMESTAMPTZ</span></div>
+    <div><span>failed_checks</span><span>INTEGER</span></div>
+    <div><span>created_at</span><span>TIMESTAMPTZ</span></div>
+  </div>
+
+  <div class="t" style="left:1070px;top:40px">
+    <h2>server_configs</h2>
+    <div class="pk fk"><span>server_id</span><span>PK, FK → servers</span></div>
+    <div><span>max_latency_ms</span><span>INTEGER</span></div>
+    <div><span>max_error_rate</span><span>NUMERIC(5,2)</span></div>
+    <div><span>sla_target</span><span>NUMERIC(6,3)</span></div>
+    <div><span>check_interval_s</span><span>INTEGER</span></div>
+    <div><span>expected_codes</span><span>VARCHAR(50)</span></div>
+    <div><span>keyword</span><span>VARCHAR(100)</span></div>
+    <div><span>timeout_s / retries_before_down</span><span>INTEGER</span></div>
+    <div><span>max_cpu / max_ram_percent</span><span>INTEGER</span></div>
+    <div><span>anomaly_enabled / anomaly_sensitivity</span><span>BOOL / NUMERIC</span></div>
+    <div><span>telegram_chat / alert_email</span><span>VARCHAR</span></div>
+    <div><span>notify_telegram / email</span><span>BOOLEAN</span></div>
+    <div class="fk"><span>updated_by</span><span>FK → users</span></div>
+  </div>
+
+  <div class="t" style="left:550px;top:520px">
+    <h2>reliability_reports</h2>
+    <div class="pk"><span>id</span><span>INTEGER PK</span></div>
+    <div class="fk"><span>server_id</span><span>FK → servers</span></div>
+    <div><span>period_hours</span><span>INTEGER</span></div>
+    <div><span>overall_uptime</span><span>NUMERIC(6,3)</span></div>
+    <div><span>mtbf_hours / mttr_minutes</span><span>NUMERIC</span></div>
+    <div><span>error_rate</span><span>NUMERIC(5,2)</span></div>
+    <div><span>sla_compliant</span><span>BOOLEAN</span></div>
+    <div class="fk"><span>created_by</span><span>FK → users</span></div>
+  </div>
+
+  <div class="t" style="left:30px;top:520px">
+    <h2>metric_points</h2>
+    <div class="pk"><span>id</span><span>BIGINT PK</span></div>
+    <div class="fk"><span>server_id</span><span>FK → servers</span></div>
+    <div class="fk"><span>report_id</span><span>FK → reports</span></div>
+    <div><span>ts</span><span>TIMESTAMPTZ</span></div>
+    <div><span>response_time_ms</span><span>NUMERIC(8,2)</span></div>
+    <div><span>requests_total</span><span>INTEGER</span></div>
+    <div><span>error_4xx / error_5xx</span><span>INTEGER</span></div>
+    <div><span>cpu / ram_percent</span><span>NUMERIC(5,2)</span></div>
+    <div><span>is_available</span><span>BOOLEAN</span></div>
+    <div><span>kind</span><span>check | system</span></div>
+  </div>
+
+  <div class="t" style="left:1070px;top:520px">
+    <h2>alert_notifications</h2>
+    <div class="pk"><span>id</span><span>INTEGER PK</span></div>
+    <div class="fk"><span>server_id</span><span>FK → servers</span></div>
+    <div class="fk"><span>report_id</span><span>FK → reports</span></div>
+    <div><span>severity</span><span>WARNING | CRITICAL</span></div>
+    <div><span>trigger / threshold_value</span><span>NUMERIC</span></div>
+    <div><span>message</span><span>VARCHAR(500)</span></div>
+    <div><span>channel</span><span>Telegram | Email</span></div>
+    <div><span>is_sent</span><span>BOOLEAN</span></div>
+    <div><span>status / error</span><span>sent | failed | …</span></div>
+  </div>
+
+  <div class="t" style="left:1070px;top:800px">
+    <h2>incidents</h2>
+    <div class="pk"><span>id</span><span>INTEGER PK</span></div>
+    <div class="fk"><span>server_id</span><span>FK → servers</span></div>
+    <div><span>started_at / ended_at</span><span>TIMESTAMPTZ</span></div>
+    <div><span>cause, severity</span><span>VARCHAR</span></div>
+  </div>
+
+  <div class="t" style="left:30px;top:840px">
+    <h2>log_entries</h2>
+    <div class="pk"><span>id</span><span>BIGINT PK</span></div>
+    <div class="fk"><span>server_id</span><span>FK → servers</span></div>
+    <div><span>ts</span><span>TIMESTAMPTZ</span></div>
+    <div><span>client_ip</span><span>VARCHAR(45)</span></div>
+    <div><span>method</span><span>VARCHAR(10)</span></div>
+    <div><span>path</span><span>VARCHAR(500)</span></div>
+    <div><span>status</span><span>INTEGER (100–599)</span></div>
+    <div><span>bytes_sent</span><span>INTEGER</span></div>
+    <div><span>response_time_ms</span><span>NUMERIC(10,2)</span></div>
+    <div><span>user_agent</span><span>VARCHAR(300)</span></div>
+    <div><span>raw</span><span>VARCHAR(1000)</span></div>
+  </div>
+
+  <div class="legend">Зв'язки 1 : N (лінія від батьківської таблиці до дочірньої) · <span style="color:#1e88e5">блакитним</span> — зовнішні ключі</div>
+</div>
+</body>
+</html>
+
+
